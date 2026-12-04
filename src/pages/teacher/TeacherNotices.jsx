@@ -21,7 +21,6 @@ import {
   FaPaperclip
 } from 'react-icons/fa';
 import api from '../../services/api';
-import { toast } from 'react-toastify';
 import moment from 'moment';
 
 const TeacherNotices = () => {
