@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import { 
-  Container, Row, Col, Card, Table, Button, Modal, Form, 
-  Spinner, Alert, Badge 
+import {
+  Container, Row, Col, Card, Table, Button, Modal, Form,
+  Spinner, Alert, Badge
 } from 'react-bootstrap';
 import { FaPlus, FaEdit, FaTrash } from 'react-icons/fa';
 import api from '../../services/api';
@@ -17,7 +17,7 @@ const AdminNotices = () => {
   const [formData, setFormData] = useState({
     title: '',
     content: '',
-    targetRoles: ['student', 'teacher', 'admin'],
+    targetRoles: ['student', 'teacher', 'admin', 'parent'],
     priority: 'Medium',
     expiresAt: '',
     attachments: [],
@@ -44,7 +44,7 @@ const AdminNotices = () => {
 
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;
-    if (type === 'checkbox') {
+    if (type === 'checkbox' && name !== 'isPublic') {
       const roles = [...formData.targetRoles];
       if (checked) {
         roles.push(value);
@@ -53,6 +53,8 @@ const AdminNotices = () => {
         if (index > -1) roles.splice(index, 1);
       }
       setFormData({ ...formData, targetRoles: roles });
+    } else if (name === 'isPublic') {
+      setFormData({ ...formData, isPublic: checked });
     } else {
       setFormData({ ...formData, [name]: value });
     }
@@ -96,7 +98,7 @@ const AdminNotices = () => {
     setFormData({
       title: '',
       content: '',
-      targetRoles: ['student', 'teacher', 'admin'],
+      targetRoles: ['student', 'teacher', 'admin', 'parent'],
       priority: 'Medium',
       expiresAt: '',
       attachments: [],
@@ -115,7 +117,7 @@ const AdminNotices = () => {
     setFormData({
       title: notice.title,
       content: notice.content,
-      targetRoles: notice.targetRoles,
+      targetRoles: notice.targetRoles || [],
       priority: notice.priority,
       expiresAt: notice.expiresAt ? notice.expiresAt.split('T')[0] : '',
       attachments: notice.attachments || [],
@@ -157,7 +159,7 @@ const AdminNotices = () => {
           <Card className="shadow-sm">
             <Card.Body>
               {error && <Alert variant="danger">{error}</Alert>}
-              
+
               <div className="table-responsive">
                 <Table striped hover>
                   <thead>
@@ -187,7 +189,7 @@ const AdminNotices = () => {
                           </div>
                         </td>
                         <td>
-                          {notice.targetRoles.map((role, i) => (
+                          {(notice.targetRoles || []).map((role, i) => (
                             <Badge bg="secondary" className="me-1" key={i}>
                               {role}
                             </Badge>
@@ -212,15 +214,15 @@ const AdminNotices = () => {
                         </td>
                         <td>
                           <div className="d-flex gap-2">
-                            <Button 
-                              variant="outline-primary" 
+                            <Button
+                              variant="outline-primary"
                               size="sm"
                               onClick={() => openEditModal(notice)}
                             >
                               <FaEdit />
                             </Button>
-                            <Button 
-                              variant="outline-danger" 
+                            <Button
+                              variant="outline-danger"
                               size="sm"
                               onClick={() => handleDelete(notice._id)}
                             >
@@ -272,9 +274,10 @@ const AdminNotices = () => {
             <Form.Group className="mb-3">
               <Form.Check
                 type="checkbox"
+                name="isPublic"
                 label="Show this notice on Home Page (Public)"
                 checked={formData.isPublic}
-                onChange={(e) => setFormData({ ...formData, isPublic: e.target.checked })}
+                onChange={handleChange}
               />
               <Form.Text className="text-muted">
                 If checked, this notice will be visible on the home page for everyone
@@ -283,7 +286,7 @@ const AdminNotices = () => {
 
             <Form.Group className="mb-3">
               <Form.Label>Target Audience</Form.Label>
-              <div className="d-flex gap-3">
+              <div className="d-flex gap-3 flex-wrap">
                 <Form.Check
                   type="checkbox"
                   label="Students"
@@ -303,6 +306,13 @@ const AdminNotices = () => {
                   label="Admin"
                   value="admin"
                   checked={formData.targetRoles.includes('admin')}
+                  onChange={handleChange}
+                />
+                <Form.Check
+                  type="checkbox"
+                  label="Parents"
+                  value="parent"
+                  checked={formData.targetRoles.includes('parent')}
                   onChange={handleChange}
                 />
               </div>

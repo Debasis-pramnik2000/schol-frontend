@@ -88,6 +88,42 @@ const Classes = () => {
           </Link>
         </div>
       </Container>
+
+      {/* Dark mode styles */}
+      <style>
+        {`
+          body.dark-mode {
+            background-color: #121212 !important;
+            color: #e0e0e0 !important;
+          }
+
+          body.dark-mode .card,
+          body.dark-mode .stat-card,
+          body.dark-mode .class-card {
+            background-color: #1e1e1e !important;
+            color: #e0e0e0 !important;
+            border-color: #333 !important;
+          }
+
+          body.dark-mode .text-muted {
+            color: #aaa !important;
+          }
+
+          body.dark-mode .text-dark {
+            color: #e0e0e0 !important;
+          }
+
+          body.dark-mode h1,
+          body.dark-mode h2,
+          body.dark-mode h5 {
+            color: #e0e0e0 !important;
+          }
+
+          body.dark-mode .about-header {
+            background-color: #1a1a1a !important;
+          }
+        `}
+      </style>
     </div>
   );
 };

@@ -33,8 +33,8 @@ const StudentAttendance = () => {
     try {
       setLoading(true);
       const response = await api.get('/student/attendance');
-      setAttendanceHistory(response.data.data.records);
-      setStatistics(response.data.data.statistics);
+      setAttendanceHistory(response.data.data.records || []);
+      setStatistics(response.data.data.statistics || null);
     } catch (error) {
       console.error('Error fetching attendance:', error);
       setError('Failed to load attendance history');
@@ -97,7 +97,7 @@ const StudentAttendance = () => {
     setMarking(true);
 
     try {
-      await api.post('/api/student/attendance', {
+      await api.post('/student/attendance', {
         latitude: location.latitude,
         longitude: location.longitude,
         accuracy: location.accuracy
@@ -292,7 +292,7 @@ const StudentAttendance = () => {
 
                     <tbody>
                       {attendanceHistory.map((record, index) => (
-                        <tr key={index}>
+                        <tr key={record._id || index}>
                           <td>
                             {moment(record.date).format('DD MMM YYYY')}
                           </td>
@@ -302,7 +302,9 @@ const StudentAttendance = () => {
                           </td>
 
                           <td>
-                            {moment(record.checkInTime).format('hh:mm A')}
+                            {record.checkInTime
+                              ? moment(record.checkInTime).format('hh:mm A')
+                              : 'N/A'}
                           </td>
 
                           <td>

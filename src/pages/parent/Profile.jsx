@@ -33,7 +33,7 @@ const ParentProfile = () => {
     setSuccess('');
 
     try {
-      await api.put('/api/parent/profile', formData);
+      await api.put('/parent/profile', formData);
       await updateProfile(formData);
       setSuccess('Profile updated successfully!');
       toast.success('Profile updated successfully!');

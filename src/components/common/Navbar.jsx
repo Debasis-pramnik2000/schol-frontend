@@ -1,8 +1,9 @@
-import React from 'react';
-import { Navbar, Nav, Container } from 'react-bootstrap';
+import React, { useState, useEffect } from 'react';
+import { Navbar, Nav, Container, Button } from 'react-bootstrap';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { useMediaQuery } from 'react-responsive';
+import { FaSun, FaMoon } from 'react-icons/fa';
 
 import {
   FaUser,
@@ -14,37 +15,39 @@ import {
 
 const NavigationBar = () => {
   const { isAuthenticated } = useAuth();
-
-  // Detect mobile (≤ 991px)
   const isMobile = useMediaQuery({ maxWidth: 991 });
+
+  const [darkMode, setDarkMode] = useState(
+    localStorage.getItem('theme') === 'dark'
+  );
+
+  useEffect(() => {
+    if (darkMode) {
+      document.body.classList.add('dark-mode');
+      localStorage.setItem('theme', 'dark');
+    } else {
+      document.body.classList.remove('dark-mode');
+      localStorage.setItem('theme', 'light');
+    }
+  }, [darkMode]);
 
   return (
     <>
-      <Navbar
-        bg="primary"
-        variant="dark"
-        sticky="top"
-        className="navbar-main"
-      >
+      <Navbar bg="primary" variant="dark" sticky="top" className="navbar-main">
         <Container fluid className="navbar-container">
 
-          {/* School Name - Desktop Only */}
           {!isMobile && (
             <Navbar.Brand as={Link} to="/" className="fw-bold school-name">
               🏫 Mansinghaberh Banishree Vidyaniketan
             </Navbar.Brand>
           )}
 
-          {/* Navigation */}
           <Nav className="navbar-menu">
-
-            {/* Home - Always visible */}
             <Nav.Link as={Link} to="/" className="fw-bold nav-item-custom">
               <FaHome className="nav-icon" />
               <span>Home</span>
             </Nav.Link>
 
-            {/* About - Desktop ONLY */}
             {!isMobile && (
               <Nav.Link as={Link} to="/about" className="fw-bold nav-item-custom">
                 <FaInfoCircle className="nav-icon" />
@@ -52,7 +55,6 @@ const NavigationBar = () => {
               </Nav.Link>
             )}
 
-            {/* Apply Online - Desktop ONLY */}
             {!isMobile && (
               <Nav.Link as={Link} to="/apply-online" className="fw-bold nav-item-custom">
                 <FaUserPlus className="nav-icon" />
@@ -60,13 +62,11 @@ const NavigationBar = () => {
               </Nav.Link>
             )}
 
-            {/* Check Status - Always visible */}
             <Nav.Link as={Link} to="/application-status" className="fw-bold nav-item-custom">
               <FaSearch className="nav-icon" />
               <span>Check Status</span>
             </Nav.Link>
 
-            {/* Login - Always visible if not authenticated */}
             {!isAuthenticated && (
               <Nav.Link as={Link} to="/login" className="fw-bold nav-item-custom">
                 <FaUser className="nav-icon" />
@@ -74,6 +74,15 @@ const NavigationBar = () => {
               </Nav.Link>
             )}
 
+            <Button
+              variant="outline-light"
+              size="sm"
+              className="ms-2 theme-toggle"
+              onClick={() => setDarkMode(!darkMode)}
+              title={darkMode ? 'Light Mode' : 'Dark Mode'}
+            >
+              {darkMode ? <FaSun /> : <FaMoon />}
+            </Button>
           </Nav>
         </Container>
       </Navbar>
@@ -133,7 +142,17 @@ const NavigationBar = () => {
             color: white !important;
           }
 
-          /* MOBILE */
+          .theme-toggle {
+            flex-shrink: 0 !important;
+            border-radius: 50% !important;
+            width: 32px !important;
+            height: 32px !important;
+            padding: 0 !important;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+          }
+
           @media (max-width: 991.98px) {
             .navbar-main {
               padding: 7px 0 !important;
@@ -153,7 +172,7 @@ const NavigationBar = () => {
               padding: 0 !important;
               justify-content: center !important;
               align-items: center !important;
-              gap: 20px !important;
+              gap: 16px !important;
             }
 
             .nav-item-custom {
@@ -170,10 +189,9 @@ const NavigationBar = () => {
             }
           }
 
-          /* SMALL MOBILE */
           @media (max-width: 380px) {
             .navbar-menu {
-              gap: 14px !important;
+              gap: 10px !important;
             }
 
             .nav-item-custom {
@@ -187,10 +205,9 @@ const NavigationBar = () => {
             }
           }
 
-          /* VERY SMALL MOBILE */
           @media (max-width: 340px) {
             .navbar-menu {
-              gap: 10px !important;
+              gap: 8px !important;
             }
 
             .nav-item-custom {
@@ -203,6 +220,53 @@ const NavigationBar = () => {
               font-size: 13px !important;
               margin-right: 2px !important;
             }
+          }
+
+          /* ===== DARK MODE ===== */
+          body.dark-mode {
+            background-color: #121212 !important;
+            color: #e0e0e0 !important;
+          }
+
+          body.dark-mode .card,
+          body.dark-mode .navbar,
+          body.dark-mode .dropdown-menu,
+          body.dark-mode .modal-content,
+          body.dark-mode .list-group-item,
+          body.dark-mode .table,
+          body.dark-mode .table td,
+          body.dark-mode .table th {
+            background-color: #1e1e1e !important;
+            color: #e0e0e0 !important;
+            border-color: #333 !important;
+          }
+
+          body.dark-mode .table-striped > tbody > tr:nth-of-type(odd) > * {
+            background-color: #1a1a1a !important;
+            color: #e0e0e0 !important;
+          }
+
+          body.dark-mode .text-muted {
+            color: #aaa !important;
+          }
+
+          body.dark-mode .form-control,
+          body.dark-mode .form-select {
+            background-color: #2a2a2a !important;
+            color: #e0e0e0 !important;
+            border-color: #444 !important;
+          }
+
+          body.dark-mode .bg-light {
+            background-color: #1a1a1a !important;
+          }
+
+          body.dark-mode .bg-white {
+            background-color: #1e1e1e !important;
+          }
+
+          body.dark-mode .text-dark {
+            color: #e0e0e0 !important;
           }
         `}
       </style>

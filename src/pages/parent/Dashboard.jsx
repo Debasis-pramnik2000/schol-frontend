@@ -19,7 +19,7 @@ const ParentDashboard = () => {
 
   const fetchDashboard = async () => {
     try {
-      const response = await api.get('/api/parent/dashboard');
+      const response = await api.get('/parent/dashboard');
       setDashboardData(response.data.data);
     } catch (error) {
       console.error('Error fetching dashboard:', error);
@@ -46,7 +46,7 @@ const ParentDashboard = () => {
     );
   }
 
-  const { children, notices, totalChildren } = dashboardData;
+  const { children = [], notices = [], totalChildren = 0 } = dashboardData || {};
 
   return (
     <Container fluid className="py-4">
@@ -96,12 +96,12 @@ const ParentDashboard = () => {
           <h4 className="mb-3">My Children</h4>
           <Row>
             {children?.map((child, index) => (
-              <Col md={6} lg={4} key={index}>
+              <Col md={6} lg={4} key={child._id || index}>
                 <Card className="shadow-sm mb-3">
                   <Card.Body>
                     <div className="d-flex align-items-center mb-3">
-                      <img 
-                        src={child.user?.profilePicture || 'https://via.placeholder.com/50'} 
+                      <img
+                        src={child.user?.profilePicture || 'https://via.placeholder.com/50'}
                         alt={child.user?.name}
                         className="rounded-circle me-3"
                         width={50}
@@ -130,12 +130,12 @@ const ParentDashboard = () => {
 
                     <hr />
                     <div className="d-grid gap-2">
-                      <Link to={`/parent/attendance/${child._id}`}>
+                      <Link to={`/parent/attendance/${child._id}`} className="text-decoration-none">
                         <Button variant="outline-primary" size="sm" className="w-100">
                           <FaCalendarCheck className="me-1" /> View Attendance
                         </Button>
                       </Link>
-                      <Link to={`/parent/results/${child._id}`}>
+                      <Link to={`/parent/results/${child._id}`} className="text-decoration-none">
                         <Button variant="outline-success" size="sm" className="w-100">
                           <FaChartLine className="me-1" /> View Results
                         </Button>
@@ -159,14 +159,16 @@ const ParentDashboard = () => {
             <Card.Body>
               {notices?.length > 0 ? (
                 notices.map((notice, index) => (
-                  <div key={index} className="border-bottom py-2">
+                  <div key={notice._id || index} className="border-bottom py-2">
                     <div className="d-flex justify-content-between">
                       <h6 className="mb-1">{notice.title}</h6>
                       <Badge bg={notice.priority === 'High' ? 'danger' : 'info'}>
-                        {notice.priority}
+                        {notice.priority || 'Medium'}
                       </Badge>
                     </div>
-                    <p className="text-muted small mb-0">{notice.content.substring(0, 100)}...</p>
+                    <p className="text-muted small mb-0">
+                      {(notice.content || '').substring(0, 100)}...
+                    </p>
                     <small className="text-muted">
                       {moment(notice.createdAt).fromNow()}
                     </small>

@@ -11,6 +11,7 @@ const ParentChildResults = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [data, setData] = useState(null);
+  const [downloading, setDownloading] = useState(false);
 
   useEffect(() => {
     fetchResults();
@@ -20,7 +21,8 @@ const ParentChildResults = () => {
   const fetchResults = async () => {
     try {
       setLoading(true);
-      const response = await api.get(`/api/parent/results/${childId}`);
+      setError('');
+      const response = await api.get(`/parent/results/${childId}`);
       setData(response.data.data);
     } catch (error) {
       console.error('Error fetching results:', error);
@@ -42,15 +44,27 @@ const ParentChildResults = () => {
       'D': 'secondary',
       'F': 'danger'
     };
-    return <Badge bg={colors[grade] || 'secondary'}>{grade}</Badge>;
+    return <Badge bg={colors[grade] || 'secondary'}>{grade || '-'}</Badge>;
   };
 
   const handleDownloadReport = async () => {
     try {
-      const response = await api.get(`/api/student/report-card/${childId}`, {
-        responseType: 'blob'
-      });
-      
+      setDownloading(true);
+      let response;
+      try {
+        response = await api.get(`/parent/report-card/${childId}`, {
+          responseType: 'blob'
+        });
+      } catch (err) {
+        if (err.response?.status === 404) {
+          response = await api.get(`/student/report-card/${childId}`, {
+            responseType: 'blob'
+          });
+        } else {
+          throw err;
+        }
+      }
+
       const url = window.URL.createObjectURL(new Blob([response.data]));
       const link = document.createElement('a');
       link.href = url;
@@ -58,11 +72,14 @@ const ParentChildResults = () => {
       document.body.appendChild(link);
       link.click();
       link.remove();
-      
+      window.URL.revokeObjectURL(url);
+
       toast.success('Report card downloaded successfully!');
     } catch (error) {
       console.error('Download error:', error);
       toast.error('Failed to download report card');
+    } finally {
+      setDownloading(false);
     }
   };
 
@@ -91,7 +108,7 @@ const ParentChildResults = () => {
     );
   }
 
-  const { student, results } = data;
+  const { student, results = [] } = data;
 
   return (
     <Container fluid className="py-4">
@@ -111,16 +128,17 @@ const ParentChildResults = () => {
                 {student?.user?.name} ({student?.rollNumber}) - Class {student?.class}-{student?.section}
               </p>
             </div>
-            <Button variant="primary" onClick={handleDownloadReport}>
-              <FaDownload className="me-2" /> Download Report Card
+            <Button variant="primary" onClick={handleDownloadReport} disabled={downloading}>
+              <FaDownload className="me-2" />
+              {downloading ? 'Downloading...' : 'Download Report Card'}
             </Button>
           </div>
 
           {results.length > 0 ? (
             results.map((result, index) => (
-              <Card className="shadow-sm mb-4" key={index}>
+              <Card className="shadow-sm mb-4" key={result._id || index}>
                 <Card.Header className="fw-bold bg-primary text-white">
-                  {result.examName} - {moment(result.examDate).format('DD MMM YYYY')}
+                  {result.examName} - {result.examDate ? moment(result.examDate).format('DD MMM YYYY') : 'N/A'}
                 </Card.Header>
                 <Card.Body>
                   <div className="table-responsive">
@@ -135,7 +153,7 @@ const ParentChildResults = () => {
                         </tr>
                       </thead>
                       <tbody>
-                        {result.subjects.map((subject, idx) => (
+                        {(result.subjects || []).map((subject, idx) => (
                           <tr key={idx}>
                             <td>{subject.name}</td>
                             <td>{subject.marksObtained}</td>

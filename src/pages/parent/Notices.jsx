@@ -17,8 +17,18 @@ const ParentNotices = () => {
   const fetchNotices = async () => {
     try {
       setLoading(true);
-      const response = await api.get('/api/student/notices');
-      setNotices(response.data.data);
+      let response;
+      try {
+        response = await api.get('/parent/notices');
+      } catch (err) {
+        if (err.response?.status === 404) {
+          response = await api.get('/student/notices');
+        } else {
+          throw err;
+        }
+      }
+      const data = response.data?.data || response.data?.notices || response.data || [];
+      setNotices(Array.isArray(data) ? data : []);
     } catch (error) {
       console.error('Error fetching notices:', error);
       setError('Failed to load notices');
@@ -60,14 +70,14 @@ const ParentNotices = () => {
       <Row>
         <Col>
           <h2 className="mb-4">School Notices</h2>
-          
+
           {notices.length > 0 ? (
             notices.map((notice, index) => (
-              <Card className="shadow-sm mb-4" key={index}>
+              <Card className="shadow-sm mb-4" key={notice._id || index}>
                 <Card.Header className="d-flex justify-content-between align-items-center">
                   <h5 className="mb-0">{notice.title}</h5>
                   <Badge bg={getPriorityColor(notice.priority)}>
-                    {notice.priority}
+                    {notice.priority || 'Medium'}
                   </Badge>
                 </Card.Header>
                 <Card.Body>
@@ -77,7 +87,9 @@ const ParentNotices = () => {
                   <div className="d-flex justify-content-between align-items-center">
                     <div>
                       <FaUser className="me-1" />
-                      <small className="text-muted">{notice.author?.name || 'Unknown'}</small>
+                      <small className="text-muted">
+                        {notice.author?.name || notice.createdBy?.name || 'Unknown'}
+                      </small>
                     </div>
                     <div>
                       <FaCalendarAlt className="me-1" />
